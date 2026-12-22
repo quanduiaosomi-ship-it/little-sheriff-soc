@@ -1,9 +1,10 @@
-const CACHE = 'soc60-v1';
+const CACHE = 'soc60-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './svg_library_60.js',
+  './art_map.js',
   './lessons_60.json',
   './phrase_map.json',
   './icon-192.png',

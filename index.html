@@ -33,6 +33,8 @@
       --soft-shadow: 0 10px 24px rgba(74, 53, 64, 0.12);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { touch-action: manipulation; overscroll-behavior: none; -webkit-touch-callout: none; }
+    img { -webkit-user-drag: none; pointer-events: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       font-family: "SF Pro Rounded", "Nunito", "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -145,7 +147,7 @@
     /* MAIN STAGE */
     .stage {
       flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: space-between;
+      align-items: center; justify-content: safe center;
       padding: 6px 20px max(16px, env(safe-area-inset-bottom));
       overflow-y: auto; gap: 10px;
     }
@@ -315,7 +317,7 @@
       font-size: 15px; font-weight: 800; color: var(--ink);
       box-shadow: var(--toy-shadow-sm);
     }
-    .rest-box svg { width: 40px; height: 40px; flex-shrink: 0; }
+    .rest-box svg, .rest-box .art-img { width: 72px; height: 72px; flex-shrink: 0; }
     .parent-tip { font-size: 12.5px; color: var(--muted); text-align: center; line-height: 1.4; padding: 2px 6px; font-weight: 700; }
     .skip-link { background: none; border: none; color: var(--muted); font-size: 13.5px; text-decoration: underline; cursor: pointer; padding: 8px; font-weight: 700; }
 
@@ -369,7 +371,7 @@
     }
     .badge-slot.unlocked { border-color: var(--ink); background: #FFFDF0; box-shadow: 0 3px 0 var(--ink); }
     .badge-slot.gold.unlocked { background: #FFF3B0; }
-    .badge-slot svg { width: 38px; height: 38px; max-width: 100%; }
+    .badge-slot svg, .badge-slot .art-img { width: 38px; height: 38px; max-width: 100%; }
     .badge-slot span { font-size: 10px; font-weight: 900; color: var(--ink); }
     #badgeModal .modal-card {
       overflow-x: hidden; padding-top: 0; padding-bottom: 0;
@@ -406,6 +408,99 @@
     .confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
     .conf { position: absolute; width: 12px; height: 12px; border-radius: 4px; animation: fall 1.5s ease-out forwards; }
     @keyframes fall { 0%{transform:translateY(-20px) rotate(0); opacity:1} 100%{transform:translateY(900px) rotate(540deg); opacity:0} }
+    /* V2: 3D ART + ONE-THING-PER-SCREEN */
+    .art-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .home-center { flex: 0 1 auto; }
+    .cards-grid { margin: 0 auto; }
+    .wt-wrap { flex: 0 1 auto; }
+    .wt-wrap .mascot-box { width: clamp(120px, 24dvh, 240px); }
+    .spot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .spot-card {
+      width: min(86vw, 46dvh, 460px); aspect-ratio: 1 / 1.06;
+      background: #FFF; border: 4px solid var(--ink); border-radius: 40px; padding: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      box-shadow: var(--toy-shadow); cursor: pointer; position: relative;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .spot-card:active { transform: translateY(4px); box-shadow: 0 3px 0 var(--ink); }
+    .spot-art { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+    .spot-art svg { width: 78%; height: 100%; }
+    .spot-word { font-size: clamp(28px, 7vw, 42px); font-weight: 900; line-height: 1.1; }
+    .spot-spk { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; }
+    .spot-spk svg { width: 100%; height: 100%; }
+    .speaking .spot-spk, .bubble.speaking .spk-ico { animation: pulse .6s ease-in-out infinite; }
+    .dots { display: flex; gap: 12px; justify-content: center; }
+    .dots i { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--ink); background: #FFF; }
+    .dots i.on { background: var(--yellow); }
+    .dots i.done { background: var(--mint); }
+    .go-btn {
+      width: 132px; height: 84px; border-radius: 42px; border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #3ED4A0 0%, #24A97B 100%);
+      box-shadow: 0 6px 0 var(--ink); cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .12s ease, box-shadow .12s ease, opacity .25s ease;
+    }
+    .go-btn svg { width: 52px; height: 52px; }
+    .go-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+    .go-btn.wait { opacity: .28; pointer-events: none; }
+    .go-btn.ready { animation: pulse 1.1s ease-in-out infinite; }
+    .ask-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .ask-pup { width: clamp(70px, 18vw, 110px); aspect-ratio: 1; flex-shrink: 0; }
+    .ask-pup svg { width: 100%; height: 100%; }
+    .word-card.fade { opacity: .35; pointer-events: none; }
+    .word-card.hint { animation: pulse .8s ease-in-out infinite; border-color: var(--yellow); box-shadow: 0 7px 0 #C99A10; }
+    #stage2Cards .word-card { min-height: 0; }
+    #stage2Cards .word-art { width: 100%; height: clamp(130px, 27dvh, 280px); }
+    #stage2Cards.three-cols .word-art { height: clamp(110px, 20dvh, 240px); }
+    #stage2Cards.three-cols .word-card:last-child:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 8px); }
+    @media (min-width: 960px) and (orientation: landscape) {
+      #stage2Cards.three-cols .word-card:last-child:nth-child(3) { grid-column: auto; width: 100%; }
+      #stage2Cards.two-cols { max-width: 700px; }
+    }
+    .feature-card { max-width: min(86vw, 460px); }
+    .feature-art { width: min(66vw, 38dvh, 360px); height: min(60vw, 34dvh, 330px); }
+    .mascot-box .art-img { filter: none; }
+    .home-hold { position: relative; overflow: hidden; }
+    .home-hold > span { position: relative; z-index: 1; display: flex; }
+    .icon-btn, .lock-btn { width: 60px; height: 60px; flex-shrink: 0; }
+    .step-txt { display: none; }
+    .step-line { margin-bottom: 0; }
+    .hold-tip {
+      position: absolute; top: 88px; left: 14px; z-index: 40; background: #FFF; border: 3px solid var(--ink);
+      border-radius: 16px; padding: 8px 14px; font-size: 14px; font-weight: 900; opacity: 0; transition: opacity .2s; pointer-events: none;
+    }
+    .hold-tip.show { opacity: 1; }
+    @media (max-height: 560px) {
+      .topbar { min-height: 60px; padding-top: 6px; padding-bottom: 6px; }
+      .stepper { padding: 4px 12px 0; } .step-dot { width: 26px; height: 26px; }
+      .icon-btn, .lock-btn { width: 48px; height: 48px; }
+      .parent-tip { display: none; }
+      .spot { flex-direction: row; justify-content: center; gap: 22px; }
+      .spot-card { width: min(52vw, 58dvh); }
+      .go-btn { width: 104px; height: 76px; }
+      #homeTitle { display: none; }
+      .home-center { flex-direction: row; gap: 24px; }
+      .mascot-box { width: 130px; } .mascot-box.small { width: 112px; }
+      .play-btn { width: 112px; height: 112px; }
+      #stage2Cards { grid-template-columns: repeat(2, 1fr); max-width: 520px; }
+      #stage2Cards.three-cols { grid-template-columns: repeat(3, 1fr); max-width: 640px; }
+      #stage2Cards.three-cols .word-card:last-child:nth-child(3) { grid-column: auto; width: 100%; }
+      #stage2Cards .word-card { min-height: 0; padding: 6px 8px; } #stage2Cards .word-art { height: 27dvh; } .ask-pup { width: 56px; } .bubble { min-height: 56px; padding: 6px 16px; }
+      .bottom-bar { gap: 2px; }
+      #scrTPR, #scrStage4 { flex-direction: row; gap: 18px; } #scrTPR .title-pill, #scrStage4 .title-pill { display: none; }
+      #scrTPR .bottom-bar, #scrStage4 .bottom-bar { width: auto; max-width: 260px; }
+      .feature-art { width: 40dvh; height: 38dvh; }
+      .wt-wrap { flex-direction: row; gap: 20px; } .wt-wrap .mascot-box { width: 34dvh; } .walkie-btn { width: 116px; height: 116px; }
+      #scrStage3 { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px 22px; }
+      #wtBtnText { display: none; }
+      #scrStage3 > .bubble { flex: 0 0 auto; margin: 0 25%; } #scrStage3 .bottom-bar { width: auto; }
+    }
+
+    @media (max-height: 720px) and (orientation: portrait) {
+      .wt-wrap { gap: 8px; } .wt-wrap .mascot-box { width: 17dvh; } .walkie-btn { width: 128px; height: 128px; }
+      #scrStage3 { gap: 8px; } #scrStage3 .go-btn { height: 72px; } #scrStage3 .parent-tip { display: none; }
+    }
+    .ai-note { font-size: 11px; font-weight: 600; color: #7A6470; text-align: center; margin: 2px 0; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -416,7 +511,7 @@
 
       <!-- TOP BAR -->
       <div class="topbar">
-        <button class="icon-btn hidden" id="btnHome" aria-label="Trang chủ" onclick="goHome()"></button>
+        <button class="icon-btn home-hold hidden" id="btnHome" aria-label="Giữ 1 giây để về trang chủ"><div class="lock-fill" id="homeFill"></div><span id="homeIcon"></span></button>
         <div style="width:56px" id="homeSpacer"></div>
         <div class="header-center">
           <div class="header-main" id="headerMain">Little Sheriff Sóc</div>
@@ -427,6 +522,8 @@
           <span id="lockIcon"></span>
         </button>
       </div>
+
+      <div class="hold-tip" id="holdTip">Bố mẹ giữ 1 giây để về nhà nhé</div>
 
       <!-- 4-STEP VISUAL STEPPER (visible during lesson) -->
       <div class="stepper hidden" id="starsBar">
@@ -460,39 +557,44 @@
             <span id="badgeBookText">Sổ Huy Hiệu (0/60)</span>
           </button>
           <div class="parent-tip">Giữ biểu tượng ổ khóa góc trên 2 giây để mở Góc Phụ huynh (đổi tên bé, chọn 5 giọng đọc, chọn Tuần 1–12 / Buổi 1–60)</div>
+          <div class="ai-note">(*) Hình ảnh minh họa được tạo bởi AI</div>
         </div>
       </div>
 
-      <!-- SCREEN 2: STAGE 1 -->
+      <!-- SCREEN 2: STAGE 1 (one big picture at a time) -->
       <div class="stage hidden" id="scrStage1">
-        <button class="bubble" onclick="playSystem('Tap a picture to listen!')">
-          <span class="spk-ico"></span><span>Tap &amp; Listen!</span>
-        </button>
-        <div class="cards-grid four-cols" id="stage1Cards"></div>
-        <div class="bottom-bar">
-          <button class="next-btn" id="btnToStage2" onclick="startStage2()">Tiếp tục ➜</button>
-          <div class="parent-tip" id="s1Tip">Chạm vào từng bức tranh to để nghe giọng bản xứ nhé!</div>
+        <div class="spot">
+          <button class="spot-card" id="spotCard" onclick="sayWord()">
+            <span class="spot-spk spk-ico"></span>
+            <div class="spot-art" id="spotArt"></div>
+            <div class="spot-word" id="spotWord"></div>
+          </button>
+          <div class="dots" id="spotDots"></div>
+          <button class="go-btn wait" id="btnNextWord" aria-label="Tiếp tục" onclick="nextWord()"></button>
         </div>
+        <div class="parent-tip" id="s1Tip"></div>
       </div>
 
       <!-- SCREEN 3: STAGE 2 -->
       <div class="stage hidden" id="scrStage2">
-        <button class="bubble" id="quizPromptBtn" onclick="repeatQuiz()">
-          <span class="spk-ico"></span><span id="quizPromptText">Where is Happy?</span>
-        </button>
+        <div class="ask-row">
+          <div class="ask-pup" data-art="mascot_puppy" onclick="repeatQuiz()"></div>
+          <button class="bubble" id="quizPromptBtn" onclick="repeatQuiz()">
+            <span class="spk-ico"></span><span id="quizPromptText"></span>
+          </button>
+        </div>
         <div class="cards-grid" id="stage2Cards"></div>
-        <div class="parent-tip">Bé chọn đúng bức tranh — chạm nhầm chỉ rung nhẹ khích lệ, không báo đỏ hay trừ sao.</div>
+        <div class="parent-tip">Bé chạm bức tranh vừa nghe. Chạm vào Cún Bông để nghe lại.</div>
       </div>
 
       <!-- SCREEN 3B: TPR -->
       <div class="stage hidden" id="scrTPR">
-        <div class="title-pill">Action Time!</div>
-        <div class="feature-card" onclick="playCurrentTPR()">
+                <div class="feature-card" onclick="playCurrentTPR()">
           <div class="feature-art float" id="tprArt"></div>
           <div class="word-label" id="tprCmd" style="color:var(--pink-deep); text-align:center;"></div>
         </div>
-        <div class="bottom-bar">
-          <button class="next-btn" onclick="startStage3()">Làm xong rồi! ➜</button>
+        <div class="bottom-bar" style="align-items:center;">
+          <button class="go-btn" id="btnTprDone" aria-label="Làm xong rồi" onclick="startStage3()"></button>
           <div class="parent-tip" id="tprTip"></div>
         </div>
       </div>
@@ -513,7 +615,7 @@
           </div>
         </div>
         <div class="bottom-bar" style="align-items:center;">
-          <button class="skip-link" onclick="nextWT()">Bỏ qua nhẹ nhàng ▸</button>
+          <button class="go-btn" id="btnWtSkip" aria-label="Câu tiếp" onclick="nextWT()"></button>
           <div class="parent-tip">Bé bấm nút Bộ đàm màu hồng và nói nhại theo cùng bố mẹ cổ vũ nhé!</div>
         </div>
       </div>
@@ -531,7 +633,7 @@
             <span id="restMoonIcon"></span>
             <span id="rewardValueVi"></span>
           </div>
-          <button class="next-btn" onclick="goHome()">Về Trạm Cảnh Sát</button>
+          <button class="next-btn" aria-label="Về trang chủ" onclick="goHome()"><span id="rewardHomeIcon" style="width:40px;height:40px;display:flex"></span></button>
         </div>
       </div>
 
@@ -539,6 +641,7 @@
       <div class="modal" id="parentModal">
         <div class="modal-card">
           <h3>Góc Phụ huynh (60 Buổi)</h3>
+          <div class="ai-note">(*) Hình ảnh minh họa được tạo bởi AI</div>
 
           <div class="p-sec">
             <label class="p-label" for="inpName">Tên bé (đổi tên khi chia sẻ cho bạn bè):</label>
@@ -601,6 +704,7 @@
   </div>
 
   <script src="svg_library_60.js"></script>
+  <script src="art_map.js"></script>
   <script>
     const VOICE_META = [
       { id: "guy", label: "Guy (Nam Mỹ · Mặc định)" },
@@ -620,6 +724,28 @@
     let quizIdx = 0;
     let wtIdx = 0;
     let currentAudio = null;
+    let playToken = 0;      // only the newest request may speak
+    let screenToken = 0;    // cancels delayed steps when the screen changes
+    let idleTimer = null;
+    let wordIdx = 0;
+
+    // 3D picture if available, old drawing as fallback
+    function art(key) {
+      const svg = KAWAII_SVG[key] || "";
+      if (!(window.ART_KEYS && ART_KEYS.has(key))) return svg || KAWAII_SVG.word_star;
+      return `<img class="art-img" alt="" draggable="false" src="img/${key}.webp" onerror="this.outerHTML=KAWAII_SVG['${key}']||KAWAII_SVG.word_star">`;
+    }
+    const ARROW = '<svg viewBox="0 0 48 48"><path d="M8 24h28M25 11l14 13-14 13" fill="none" stroke="#FFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    // A bad network or a missing clip must never leave the child stuck
+    function speak(text, maxMs = 6000) { return Promise.race([playPhrase(text), wait(maxMs)]); }
+    // Children cannot read: repeat the voice prompt when nothing happens
+    function armIdle(fn, times = 2) {
+      clearTimeout(idleTimer);
+      const t = screenToken;
+      if (times <= 0) return;
+      idleTimer = setTimeout(() => { if (t !== screenToken || wtRunning) return; fn(); armIdle(fn, times - 1); }, 9000);
+    }
     let audioCtx = null;
     let sharedMicStream = null;
     let wtRunning = false;
@@ -665,6 +791,7 @@
 
     async function playPhrase(text) {
       stopAllAudio();
+      const token = ++playToken;
       const norm = String(text || "").trim().replace(/\s+/g, " ");
       const key = PHRASE_TO_KEY[norm];
       if (!key) return;
@@ -674,11 +801,12 @@
         pack = await ensureWeekAudio(1, state.voice);
       }
       const b64 = pack && pack.clips && pack.clips[key];
-      if (!b64) return;
+      if (!b64 || token !== playToken) return;
       return new Promise(resolve => {
         const a = new Audio("data:" + (pack.mime || "audio/mp4") + ";base64," + b64);
         a.playbackRate = state.rate || 1.0;
         currentAudio = a;
+        a.onpause = () => resolve();
         a.onended = () => { if (currentAudio === a) currentAudio = null; resolve(); };
         a.onerror = () => { if (currentAudio === a) currentAudio = null; resolve(); };
         const p = a.play();
@@ -710,14 +838,17 @@
     function curLesson() { return LESSONS[curLessonIdx]; }
 
     function initStaticSVGs() {
-      document.getElementById("btnHome").innerHTML = KAWAII_SVG.ui_home;
+      document.getElementById("homeIcon").innerHTML = KAWAII_SVG.ui_home;
+      document.getElementById("rewardHomeIcon").innerHTML = KAWAII_SVG.ui_home;
+      ["btnNextWord","btnTprDone","btnWtSkip"].forEach(i => document.getElementById(i).innerHTML = ARROW);
+      document.querySelectorAll("[data-art]").forEach(el => el.innerHTML = art(el.dataset.art));
       document.getElementById("lockIcon").innerHTML = KAWAII_SVG.ui_lock;
-      document.getElementById("mascotPuppy").innerHTML = KAWAII_SVG.mascot_puppy;
-      document.getElementById("mascotSquirrel").innerHTML = KAWAII_SVG.mascot_squirrel;
-      document.getElementById("wtMascot").innerHTML = KAWAII_SVG.mascot_puppy;
+      document.getElementById("mascotPuppy").innerHTML = art("mascot_puppy");
+      document.getElementById("mascotSquirrel").innerHTML = art("mascot_squirrel");
+      document.getElementById("wtMascot").innerHTML = art("mascot_puppy");
       document.getElementById("walkieSvg").innerHTML = KAWAII_SVG.ui_walkie;
       document.getElementById("badgeBookIcon").innerHTML = KAWAII_SVG.ui_badge_book;
-      document.getElementById("restMoonIcon").innerHTML = KAWAII_SVG.ui_moon_rest;
+      document.getElementById("restMoonIcon").innerHTML = (window.ART_KEYS && ART_KEYS.has("rest_puppy")) ? art("rest_puppy") : KAWAII_SVG.ui_moon_rest;
       document.querySelectorAll(".spk-ico").forEach(el => el.innerHTML = KAWAII_SVG.ui_speaker);
     }
 
@@ -738,6 +869,7 @@
     }
 
     function showScreen(id, starsOn = 0) {
+      screenToken++; clearTimeout(idleTimer);
       ["scrHome","scrStage1","scrStage2","scrTPR","scrStage3","scrStage4"].forEach(s => {
         document.getElementById(s).classList.toggle("hidden", s !== id);
       });
@@ -755,9 +887,13 @@
       }
     }
 
+    function releaseMic() {
+      if (sharedMicStream) { sharedMicStream.getTracks().forEach(t => t.stop()); sharedMicStream = null; }
+    }
     function goHome() {
-      stopAllAudio();
+      playToken++; stopAllAudio(); releaseMic();
       if (wtStopFn) wtStopFn(false);
+      curLessonIdx = Math.min(Math.max(0, (state.currentLesson || 1) - 1), LESSONS.length - 1); // finished: go on to the next lesson
       renderPersonalization();
       showScreen("scrHome", 0);
     }
@@ -768,65 +904,116 @@
       const l = curLesson();
       ensureWeekAudio(l.week, state.voice);
       showScreen("scrStage1", 1);
-      const wrap = document.getElementById("stage1Cards");
-      wrap.innerHTML = "";
-      l.words.forEach(item => {
-        const card = document.createElement("button");
-        card.className = "word-card";
-        card.innerHTML = `<div class="check-dot">✓</div><div class="word-art">${KAWAII_SVG[item.svgKey] || KAWAII_SVG.word_hello}</div><div class="word-label">${item.word}</div>`;
-        card.onclick = () => {
-          card.classList.remove("bounce"); void card.offsetWidth; card.classList.add("bounce", "done");
-          sfxPop();
-          playPhrase(`${item.word}! ${item.sentence}`);
-          document.getElementById("s1Tip").textContent = item.parentTipVi;
-        };
-        wrap.appendChild(card);
-      });
-      setTimeout(() => playSystem("Tap a picture to listen!"), 320);
+      preloadArt(l);
+      wordIdx = 0;
+      renderWord();
+    }
+    function preloadArt(l) {
+      if (!window.ART_KEYS) return;
+      l.words.map(w => w.svgKey).concat(tprKey(l)).forEach(k => { if (ART_KEYS.has(k)) { const i = new Image(); i.src = `img/${k}.webp`; } });
+    }
+    function tprKey(l) { return (window.TPR_ART && TPR_ART[l.id]) || l.tprAction.svgKey; }
+
+    function renderWord() {
+      const l = curLesson(), item = l.words[wordIdx];
+      screenToken++;
+      document.getElementById("spotArt").innerHTML = art(item.svgKey);
+      document.getElementById("spotWord").textContent = item.word;
+      document.getElementById("s1Tip").textContent = item.parentTipVi;
+      document.getElementById("spotDots").innerHTML = l.words.map((_, i) => `<i class="${i < wordIdx ? "done" : i === wordIdx ? "on" : ""}"></i>`).join("");
+      const go = document.getElementById("btnNextWord");
+      go.classList.add("wait"); go.classList.remove("ready");
+      sayWord();
+    }
+    async function sayWord() {
+      const item = curLesson().words[wordIdx], t = screenToken;
+      const card = document.getElementById("spotCard");
+      card.classList.remove("bounce"); void card.offsetWidth; card.classList.add("bounce", "speaking");
+      const mine = playToken + 1;
+      const unlock = () => {
+        if (t !== screenToken) return;
+        const go = document.getElementById("btnNextWord");
+        go.classList.remove("wait"); go.classList.add("ready");
+      };
+      setTimeout(unlock, 2000); // the word itself is heard by then
+      await speak(`${item.word}! ${item.sentence}`);
+      if (t !== screenToken) return;
+      if (playToken === mine) card.classList.remove("speaking");
+      unlock();
+      armIdle(sayWord, 1);
+    }
+    function nextWord() {
+      sfxPop(); wordIdx++;
+      if (wordIdx < curLesson().words.length) renderWord(); else startStage2();
     }
 
     function startStage2() { quizIdx = 0; showScreen("scrStage2", 2); renderQuiz(); }
+    const PLURAL = ["Eyes", "Ears", "Hands", "Feet", "Shoes", "Socks", "Blocks", "Glasses"];
+    // "Where is Eyes?" is wrong English: use another recorded clip for plural words
+    function quizPrompt(q) {
+      if (!q.promptEn.startsWith("Where is") || !PLURAL.includes(q.targetWord)) return q.promptEn;
+      return [`Tap ${q.targetWord}!`, `Find ${q.targetWord}!`, `${q.targetWord}!`].find(p => PHRASE_TO_KEY[p]) || q.promptEn;
+    }
+    // Two pictures only in weeks 1-4, three later; order is shuffled every time
+    function quizChoices(l, q) {
+      let c = q.choices.slice();
+      if (l.week <= 4 && c.length > 2) c = [q.targetWord, c.filter(x => x !== q.targetWord)[0]];
+      for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+      return c;
+    }
     function renderQuiz() {
-      const l = curLesson();
-      const q = l.findQuiz[quizIdx];
-      document.getElementById("quizPromptText").textContent = q.promptEn;
+      const l = curLesson(), q = l.findQuiz[quizIdx], choices = quizChoices(l, q);
+      const t = ++screenToken;
+      document.getElementById("quizPromptText").textContent = quizPrompt(q);
       const wrap = document.getElementById("stage2Cards");
-      wrap.className = "cards-grid " + (q.choices.length === 3 ? "three-cols" : "two-cols");
+      wrap.className = "cards-grid " + (choices.length === 3 ? "three-cols" : "two-cols");
       wrap.innerHTML = "";
-      let locked = false;
-      q.choices.forEach(wName => {
+      let locked = false, right = null, misses = 0;
+      choices.forEach(wName => {
         const info = l.words.find(x => x.word === wName) || l.words[0];
         const card = document.createElement("button");
         card.className = "word-card";
-        card.innerHTML = `<div class="word-art">${KAWAII_SVG[info.svgKey] || KAWAII_SVG.word_hello}</div><div class="word-label">${info.word}</div>`;
-        card.onclick = () => {
+        card.innerHTML = `<div class="word-art">${art(info.svgKey)}</div><div class="word-label">${info.word}</div>`;
+        if (wName === q.targetWord) right = card;
+        card.onclick = async () => {
           if (locked) return;
           if (wName === q.targetWord) {
-            locked = true; card.classList.add("correct");
-            sfxSuccess(); burstConfetti(16); playSystem("Great job!");
-            setTimeout(() => {
-              quizIdx++;
-              if (quizIdx < l.findQuiz.length) renderQuiz();
-              else openTPR();
-            }, 1100);
+            locked = true; right.classList.remove("hint"); card.classList.add("correct");
+            clearTimeout(idleTimer); sfxSuccess(); burstConfetti(16);
+            await Promise.all([speak("Great job!", 3000), wait(1200)]);
+            if (t !== screenToken) return;
+            quizIdx++;
+            if (quizIdx < l.findQuiz.length) renderQuiz(); else openTPR();
           } else {
+            misses++;
             card.classList.remove("wiggle"); void card.offsetWidth; card.classList.add("wiggle");
-            sfxSoft(); playSystem("Try again!");
+            sfxSoft();
+            setTimeout(() => card.classList.add("fade"), 400);
+            if (misses >= 1) right.classList.add("hint");
+            await speak("Try again!", 3000);
+            if (t === screenToken && !locked) repeatQuiz();
           }
         };
         wrap.appendChild(card);
       });
-      setTimeout(() => playPhrase(q.promptEn), 260);
+      setTimeout(() => { if (t === screenToken) repeatQuiz(); }, 260);
+      armIdle(repeatQuiz);
     }
-    function repeatQuiz() { playPhrase(curLesson().findQuiz[quizIdx].promptEn); }
+    async function repeatQuiz() {
+      const b = document.getElementById("quizPromptBtn"); b.classList.add("speaking");
+      await speak(quizPrompt(curLesson().findQuiz[quizIdx]));
+      b.classList.remove("speaking");
+    }
 
     function openTPR() {
       const t = curLesson().tprAction;
-      document.getElementById("tprArt").innerHTML = KAWAII_SVG[t.svgKey] || KAWAII_SVG.tpr_wave;
+      document.getElementById("tprArt").innerHTML = art(tprKey(curLesson()));
       document.getElementById("tprCmd").textContent = t.commandEn;
       document.getElementById("tprTip").textContent = t.parentTipVi;
       showScreen("scrTPR", 2);
-      setTimeout(() => playPhrase(t.commandEn), 280);
+      const st = screenToken;
+      setTimeout(() => { if (st === screenToken) playCurrentTPR(); }, 280);
+      armIdle(playCurrentTPR);
     }
     function playCurrentTPR() { playPhrase(curLesson().tprAction.commandEn); }
 
@@ -837,7 +1024,9 @@
       document.getElementById("walkieBtn").classList.remove("listening");
       document.getElementById("wtBtnText").textContent = "Bấm để nói!";
       document.getElementById("micBar").style.width = "0%";
-      setTimeout(() => playPhrase(w.promptEn), 260);
+      const t = ++screenToken;
+      setTimeout(() => { if (t === screenToken) playPhrase(w.promptEn); }, 260);
+      armIdle(repeatWT);
     }
     function repeatWT() { playPhrase(curLesson().walkieTalkie[wtIdx].targetPhrase); }
 
@@ -861,12 +1050,12 @@
         if (finished) return;
         finished = true; wtRunning = false; wtStopFn = null;
         clearTimeout(safeTimer); if (rafId) cancelAnimationFrame(rafId);
-        btn.classList.remove("listening"); bar.style.width = "100%";
+        btn.classList.remove("listening"); bar.style.width = praiseNow ? "100%" : "0%";
         if (!praiseNow) return;
         const w = curLesson().walkieTalkie[wtIdx];
         txt.textContent = "Giỏi quá!"; sfxSuccess(); burstConfetti(20);
-        playPhrase(w.praiseEn);
-        setTimeout(() => nextWT(), 1500);
+        const t = screenToken;
+        Promise.all([speak(w.praiseEn, 4500), wait(1500)]).then(() => { if (t === screenToken) nextWT(); });
       };
       wtStopFn = finishSpeak;
       safeTimer = setTimeout(() => finishSpeak(true), 6000);
@@ -909,6 +1098,7 @@
     }
 
     function finishLesson() {
+      releaseMic();
       const l = curLesson();
       if (!state.badges.includes(l.id)) state.badges.push(l.id);
       if (l.id < LESSONS.length) state.currentLesson = l.id + 1;
@@ -916,7 +1106,7 @@
 
       const name = state.childName || "Sóc";
       document.getElementById("rewardTitle").textContent = `Awesome, ${name}!`;
-      document.getElementById("rewardBadgeArt").innerHTML = KAWAII_SVG[l.badge.svgKey] || KAWAII_SVG.badge_day1;
+      document.getElementById("rewardBadgeArt").innerHTML = art(l.badge.svgKey);
       document.getElementById("rewardBadgeName").textContent = l.badge.name;
       document.getElementById("rewardValueEn").textContent = l.valueMessage.en;
       document.getElementById("rewardValueVi").textContent = l.valueMessage.vi;
@@ -939,6 +1129,20 @@
         layer.appendChild(d); setTimeout(() => d.remove(), 1900);
       }
     }
+
+    // HOME: HOLD 1 SECOND, so a stray tap never ends the lesson
+    (() => {
+      const b = document.getElementById("btnHome"), f = document.getElementById("homeFill"), tip = document.getElementById("holdTip");
+      let timer = null, pct = 0;
+      const stop = () => {
+        if (timer && pct < 100) { b.classList.remove("wiggle"); void b.offsetWidth; b.classList.add("wiggle"); tip.classList.add("show"); setTimeout(() => tip.classList.remove("show"), 2200); }
+        clearInterval(timer); timer = null; pct = 0; f.style.height = "0%";
+      };
+      b.addEventListener("pointerdown", e => { e.preventDefault(); clearInterval(timer); pct = 0;
+        timer = setInterval(() => { pct += 10; f.style.height = pct + "%"; if (pct >= 100) { stop(); goHome(); } }, 100); });
+      ["pointerup","pointerleave","pointercancel"].forEach(ev => b.addEventListener(ev, stop));
+      document.addEventListener("contextmenu", e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
+    })();
 
     // PARENTAL GATE: HOLD 2 SECONDS
     const lockBtn = document.getElementById("lockBtn");
@@ -1040,7 +1244,7 @@
           const unlocked = state.badges.includes(l.id);
           const slot = document.createElement("button");
           slot.className = "badge-slot" + (unlocked ? " unlocked" : "") + (l.badge.isWeeklyGold ? " gold" : "");
-          slot.innerHTML = (unlocked ? KAWAII_SVG[l.badge.svgKey] : KAWAII_SVG.ui_lock) +
+          slot.innerHTML = (unlocked ? art(l.badge.svgKey) : KAWAII_SVG.ui_lock) +
             `<span>${l.badge.isWeeklyGold ? "Vàng T" + w : "B" + l.id}</span>`;
           slot.onclick = () => {
             if (unlocked) { sfxSuccess(); playSystem(l.badge.isWeeklyGold ? "You earned the Golden Sheriff Badge!" : "Great job!"); }
