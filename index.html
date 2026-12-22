@@ -6,7 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Sheriff Sóc" />
-  <meta name="theme-color" content="#FFFDF7" />
+  <meta name="theme-color" content="#F05D95" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <title>Little Sheriff Sóc — 60 Buổi Tiếng Anh 3–5 tuổi</title>
   <style>
     :root {
@@ -74,9 +77,13 @@
     .header-center {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       color: #FFF; text-align: center; line-height: 1.2;
+      flex: 1; min-width: 0; padding: 0 10px;
     }
     .header-main { font-size: clamp(18px, 4.4vw, 24px); font-weight: 900; text-shadow: 0 2px 0 rgba(74,53,64,0.28); }
-    .header-sub { font-size: clamp(12px, 3vw, 14px); font-weight: 800; opacity: 0.96; }
+    .header-sub {
+      font-size: clamp(11.5px, 2.9vw, 14px); font-weight: 800; opacity: 0.96;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
 
     /* 4-Step Visual Stepper inside Lesson */
     .stepper {
@@ -353,17 +360,48 @@
     /* 60-SLOT BADGE BOOK BY WEEK */
     .week-row { margin-bottom: 12px; }
     .week-head { font-size: 13px; font-weight: 900; color: var(--pink-deep); margin-bottom: 6px; }
-    .badge-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .badge-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
     .badge-slot {
-      border-radius: 16px; padding: 7px 4px;
+      min-width: 0; border-radius: 14px; padding: 6px 3px;
       border: 2.5px solid #D9C7D1; background: #FAF6F8;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
       cursor: pointer; text-align: center;
     }
     .badge-slot.unlocked { border-color: var(--ink); background: #FFFDF0; box-shadow: 0 3px 0 var(--ink); }
     .badge-slot.gold.unlocked { background: #FFF3B0; }
-    .badge-slot svg { width: 42px; height: 42px; }
+    .badge-slot svg { width: 38px; height: 38px; max-width: 100%; }
     .badge-slot span { font-size: 10px; font-weight: 900; color: var(--ink); }
+    #badgeModal .modal-card {
+      overflow-x: hidden; padding-top: 0; padding-bottom: 0;
+      display: flex; flex-direction: column;
+    }
+    .badge-modal-head {
+      position: sticky; top: 0; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #FFF; padding: 16px 0 10px;
+      border-bottom: 2px dashed #EADCE3; margin-bottom: 10px;
+    }
+    .badge-modal-head h3 { margin: 0; text-align: left; flex: 1; font-size: clamp(17px, 4.5vw, 21px); }
+    .modal-close-x {
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%;
+      border: 2.5px solid var(--ink); background: var(--pink-soft);
+      color: var(--ink); font-size: 20px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 3px 0 var(--ink);
+    }
+    .badge-modal-foot {
+      position: sticky; bottom: 0; z-index: 4;
+      background: #FFF; padding: 10px 0 16px;
+      border-top: 2px dashed #EADCE3; margin-top: 8px;
+    }
+    .skip-link { min-height: 42px; padding: 8px 16px; display: inline-flex; align-items: center; justify-content: center; }
+    @media (max-width: 420px) {
+      .modal { padding: 10px; }
+      #badgeModal .modal-card { padding-left: 12px; padding-right: 12px; border-radius: 24px; }
+      .badge-grid { gap: 5px; }
+      .badge-slot { padding: 5px 2px; border-radius: 12px; }
+      .badge-slot svg { width: 32px; height: 32px; }
+    }
 
     .confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
     .conf { position: absolute; width: 12px; height: 12px; border-radius: 4px; animation: fall 1.5s ease-out forwards; }
@@ -548,10 +586,15 @@
       <!-- MODAL: 60-SLOT BADGE BOOK -->
       <div class="modal" id="badgeModal">
         <div class="modal-card">
-          <h3 id="badgeModalTitle">Sổ Huy Hiệu của Sóc (0/60)</h3>
+          <div class="badge-modal-head">
+            <h3 id="badgeModalTitle">Sổ Huy Hiệu của Sóc (0/60)</h3>
+            <button class="modal-close-x" aria-label="Đóng Sổ Huy Hiệu" onclick="closeModals()">✕</button>
+          </div>
           <p style="font-size:13px; color:var(--muted); text-align:center; margin:0 0 12px; font-weight:700;">Chạm vào huy hiệu đã mở để nghe lời khen! Mỗi tuần 5 buổi kết thúc bằng 1 Huy hiệu Vàng.</p>
           <div id="badgeWeeksWrap"></div>
-          <button class="next-btn" style="min-height:56px; font-size:18px; margin-top:8px;" onclick="closeModals()">Đóng Sổ Huy Hiệu</button>
+          <div class="badge-modal-foot">
+            <button class="next-btn" style="min-height:52px; font-size:17px; margin:0;" onclick="closeModals()">Đóng Sổ Huy Hiệu</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1025,6 +1068,11 @@
       showScreen("scrHome", 0);
     }
     boot();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,26 @@
+{
+  "name": "Little Sheriff Sóc — 60 Buổi Tiếng Anh",
+  "short_name": "Sheriff Sóc",
+  "description": "Ứng dụng học tiếng Anh vui nhộn 60 buổi dành cho bé 3–5 tuổi — nghe, chạm, vận động và thu thập 60 huy hiệu Cảnh sát Nhí.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFDF7",
+  "theme_color": "#F05D95",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
