@@ -1,4 +1,4 @@
-const CACHE = 'soc60-v3';
+const CACHE = 'soc60-v4';
 const ASSETS = [
   './',
   './index.html',

@@ -1037,6 +1037,8 @@
       catch (e) { return null; }
     }
 
+    // Listening times (ms): finish only after the child has been quiet for `silence` (one word) or `silenceLong` (a sentence)
+    const WT = { skip: 450, minVoice: 250, silence: 1800, silenceLong: 2600, waitVoice: 9000, max: 20000, noMic: 6000, tapGuard: 2500 };
     async function triggerWalkie() {
       if (wtRunning) { if (wtStopFn) wtStopFn(true); return; }
       wtRunning = true; stopAllAudio(); sfxWalkie();
@@ -1045,50 +1047,62 @@
       const bar = document.getElementById("micBar");
       btn.classList.add("listening"); txt.textContent = "Đang nghe bé...";
 
-      let finished = false, rafId = null, safeTimer = null, heardFrames = 0;
+      clearTimeout(idleTimer);
+      let finished = false, pollId = null, safeTimer = null;
+      const beganAt = performance.now();
+      const cleanup = () => { finished = true; wtRunning = false; wtStopFn = null; clearTimeout(safeTimer); clearInterval(pollId); btn.classList.remove("listening"); };
       const finishSpeak = (praiseNow) => {
         if (finished) return;
-        finished = true; wtRunning = false; wtStopFn = null;
-        clearTimeout(safeTimer); if (rafId) cancelAnimationFrame(rafId);
-        btn.classList.remove("listening"); bar.style.width = praiseNow ? "100%" : "0%";
+        cleanup();
+        bar.style.width = praiseNow ? "100%" : "0%";
         if (!praiseNow) return;
         const w = curLesson().walkieTalkie[wtIdx];
         txt.textContent = "Giỏi quá!"; sfxSuccess(); burstConfetti(20);
         const t = screenToken;
         Promise.all([speak(w.praiseEn, 4500), wait(1500)]).then(() => { if (t === screenToken) nextWT(); });
       };
-      wtStopFn = finishSpeak;
-      safeTimer = setTimeout(() => finishSpeak(true), 6000);
+      // Nothing heard: say the sentence again and give the button back. Never praise for silence.
+      const askAgain = () => {
+        if (finished) return;
+        cleanup(); bar.style.width = "0%"; txt.textContent = "Bấm để nói!";
+        repeatWT(); armIdle(repeatWT);
+      };
+      wtStopFn = (praise) => {
+        if (praise && performance.now() - beganAt < WT.tapGuard) return; // a double tap must not end the turn
+        finishSpeak(praise);
+      };
+
+      let stream = null;
+      try { stream = await getSharedMic(); } catch (e) {}
+      if (finished) { if (document.getElementById("scrStage3").classList.contains("hidden")) releaseMic(); return; }
+      if (!stream) { bar.style.width = "60%"; safeTimer = setTimeout(() => finishSpeak(true), WT.noMic); return; }
 
       try {
-        const stream = await getSharedMic();
-        if (stream) {
-          ensureAudioCtx();
-          const src = audioCtx.createMediaStreamSource(stream);
-          const analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
-          src.connect(analyser);
-          const buf = new Uint8Array(analyser.frequencyBinCount);
-          const startAt = performance.now();
-          const loop = () => {
-            if (finished) { try { src.disconnect(); } catch(e){} return; }
-            analyser.getByteFrequencyData(buf);
-            const avg = buf.reduce((a, b) => a + b, 0) / buf.length;
-            bar.style.width = Math.min(100, Math.round(avg * 2.2)) + "%";
-            if (avg > 14) heardFrames++;
-            if (heardFrames >= 12 && (performance.now() - startAt) > 1000) {
-              try { src.disconnect(); } catch(e){}
-              finishSpeak(true); return;
-            }
-            rafId = requestAnimationFrame(loop);
-          };
-          rafId = requestAnimationFrame(loop);
-        } else {
-          bar.style.width = "60%"; clearTimeout(safeTimer);
-          safeTimer = setTimeout(() => finishSpeak(true), 2200);
-        }
-      } catch (e) {
-        clearTimeout(safeTimer); safeTimer = setTimeout(() => finishSpeak(true), 2200);
-      }
+        ensureAudioCtx();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048;
+        src.connect(analyser);
+        const buf = new Float32Array(analyser.fftSize);
+        const openAt = performance.now();
+        const recent = [];
+        const quiet = curLesson().walkieTalkie[wtIdx].targetPhrase.trim().split(/\s+/).length > 1 ? WT.silenceLong : WT.silence;
+        let last = openAt, voiced = 0, lastVoice = 0, talking = false;
+        pollId = setInterval(() => {
+          const now = performance.now(), dt = Math.min(200, now - last); last = now;
+          analyser.getFloatTimeDomainData(buf);
+          let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          const rms = Math.sqrt(sum / buf.length);
+          bar.style.width = Math.min(100, Math.round(rms * 700)) + "%";
+          if (now - openAt < WT.skip) return; // the button's own beep
+          recent.push([now, rms]); while (now - recent[0][0] > 4000) recent.shift();
+          const floor = Math.min(...recent.map(x => x[1])); // room noise = quietest moment of the last 4 s
+          const level = Math.max(0.01, floor * 2.5);
+          if (rms > (talking ? level * 0.7 : level)) { talking = true; voiced += dt; lastVoice = now; } else talking = false;
+          const heard = voiced >= WT.minVoice;
+          if (heard && now - lastVoice >= quiet) { src.disconnect(); finishSpeak(true); }
+          else if (now - openAt >= (heard ? WT.max : WT.waitVoice)) { src.disconnect(); heard ? finishSpeak(true) : askAgain(); }
+        }, 50);
+      } catch (e) { safeTimer = setTimeout(() => finishSpeak(true), WT.noMic); }
     }
     function nextWT() {
       if (wtStopFn) wtStopFn(false);
